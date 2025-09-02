@@ -50,6 +50,38 @@ const tempWatchedData = [
 const average = (arr) =>
   arr.reduce((acc, cur, i, arr) => acc + cur / arr.length, 0);
 
+
+export default function App() {
+  const [movies, setMovies] = useState(tempMovieData)
+  return (
+    <>
+    <NavBar>
+        <Search />
+        <NumResults movies={movies} />
+  </NavBar>
+  <Main>
+    <ListBox>
+      <MovieList movies={movies}/>
+    </ListBox>
+    <WatchedBox/>
+  </Main>
+
+
+    </>
+  );
+}
+
+ function NavBar({children}){
+    return(
+    <nav className="nav-bar">
+    <Logo/>  
+    {children}
+    </nav>
+    )
+
+}
+
+
 function Search(){
     const [query, setQuery] = useState("");
     return (
@@ -71,33 +103,22 @@ function Logo(){
     )
 }
 
-function NumResults(){
-    <p className="num-results">
-          Found <strong>X</strong> results
+function NumResults({movies}){
+  return(<p className="num-results">
+          Found <strong>{movies.length}</strong> results
+          
         </p>
-
+  )
 }
 
- function NavBar(){
-    return(
-    <nav className="nav-bar">
-    <Logo/>
-    <Search />
-    <NumResults />
-    </nav>
-    )
 
-}
 
-function Main (){
+function Main({children}){
 
     return (
-              <main className="main">
-             <ListBox/>
-             <WatchedBox/>
-
-
-      </main>
+        <main className="main">
+        {children}
+        </main>
     )
  }
  function MovieList(){
@@ -127,7 +148,7 @@ function Main (){
   )
  }
 
-function ListBox(){
+function ListBox({children}){
       const [isOpen1, setIsOpen1] = useState(true);
     return(
           <div className="box">
@@ -137,9 +158,7 @@ function ListBox(){
           >
             {isOpen1 ? "–" : "+"}
           </button>
-          {isOpen1 && (
-            <MovieList/>
-          )}
+          {isOpen1 && children} 
         </div>
     )
  }
@@ -235,16 +254,3 @@ function WatchedMovie({movie}){
   )
 }
 
-
-
-
-export default function App() {
-  return (
-    <>
-  <NavBar/>
-  <Main/>
-
-
-    </>
-  );
-}
