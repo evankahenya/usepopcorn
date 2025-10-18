@@ -1,6 +1,4 @@
-import { useState, useEffect } from "react";
-import "./i18n";
-import { useTranslation } from "react-i18next";
+import { useState } from "react";
 
 const tempMovieData = [
   {
@@ -52,28 +50,41 @@ const tempWatchedData = [
 const average = (arr) =>
   arr.reduce((acc, cur, i, arr) => acc + cur / arr.length, 0);
 
+
 export default function App() {
-  const {t, i18n } = useTranslation();
-  useEffect(() => {
-    i18n.changeLanguage(navigator.language);
-  }, [i18n]);
-  const [query, setQuery] = useState("");
-  const [movies, setMovies] = useState(tempMovieData);
-  const [watched, setWatched] = useState(tempWatchedData);
-  const [isOpen1, setIsOpen1] = useState(true);
-  const [isOpen2, setIsOpen2] = useState(true);
-
-  const avgImdbRating = average(watched.map((movie) => movie.imdbRating));
-  const avgUserRating = average(watched.map((movie) => movie.userRating));
-  const avgRuntime = average(watched.map((movie) => movie.runtime));
-
+  const [movies, setMovies] = useState(tempMovieData)
   return (
     <>
-      <nav className="nav-bar">
-        <div className="logo">
-          <span role="img">🍿</span>
-          <h1>{t('usePopcorn')}</h1>
-        </div>
+    <NavBar>
+        <Search />
+        <NumResults movies={movies} />
+  </NavBar>
+  <Main>
+    <ListBox>
+      <MovieList movies={movies}/>
+    </ListBox>
+    <WatchedBox/>
+  </Main>
+
+
+    </>
+  );
+}
+
+ function NavBar({children}){
+    return(
+    <nav className="nav-bar">
+    <Logo/>  
+    {children}
+    </nav>
+    )
+
+}
+
+
+function Search(){
+    const [query, setQuery] = useState("");
+    return (
         <input
           className="search"
           type="text"
@@ -81,38 +92,86 @@ export default function App() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <p className="num-results">
-          {t('Found')} <strong>{movies.length}</strong> {t('results')}
-        </p>
-      </nav>
+    )
+}
+function Logo(){
+    return(
+         <div className="logo">
+          <span role="img">🍿</span>
+          <h1>usePopcorn</h1>
+        </div>
+    )
+}
 
-      <main className="main">
-        <div className="box">
+function NumResults({movies}){
+  return(<p className="num-results">
+          Found <strong>{movies.length}</strong> results
+          
+        </p>
+  )
+}
+
+
+
+function Main({children}){
+
+    return (
+        <main className="main">
+        {children}
+        </main>
+    )
+ }
+ function MovieList(){
+     const [movies, setMovies] = useState(tempMovieData);
+     return(
+        <ul className="list">
+              {movies?.map((movie) => (
+            <Movie movie={movie} key={movie.imdbID} />
+              ))}
+            </ul>
+     );
+
+ }
+
+ function Movie ({movie}){
+  return(
+    <li >
+    <img src={movie.Poster} alt={`${movie.Title} poster`} />
+    <h3>{movie.Title}</h3>
+    <div>
+      <p>
+        <span>🗓</span>
+        <span>{movie.Year}</span>
+      </p>
+    </div>
+  </li>
+  )
+ }
+
+function ListBox({children}){
+      const [isOpen1, setIsOpen1] = useState(true);
+    return(
+          <div className="box">
           <button
             className="btn-toggle"
             onClick={() => setIsOpen1((open) => !open)}
           >
             {isOpen1 ? "–" : "+"}
           </button>
-          {isOpen1 && (
-            <ul className="list">
-              {movies?.map((movie) => (
-                <li key={movie.imdbID}>
-                  <img src={movie.Poster} alt={`${movie.Title} poster`} />
-                  <h3>{movie.Title}</h3>
-                  <div>
-                    <p>
-                      <span>🗓</span>
-                      <span>{movie.Year}</span>
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
+          {isOpen1 && children} 
         </div>
+    )
+ }
 
+
+ function WatchedBox(){
+
+  const [watched, setWatched] = useState(tempWatchedData);
+  const [isOpen2, setIsOpen2] = useState(true);
+
+    return(
         <div className="box">
+          <WatchedSummary watched={watched} key={watched.imdbID}/>
           <button
             className="btn-toggle"
             onClick={() => setIsOpen2((open) => !open)}
@@ -121,12 +180,27 @@ export default function App() {
           </button>
           {isOpen2 && (
             <>
+              <WatchedMoviesList watched ={watched}/>
+            </>
+          )}
+        </div>
+    )
+ }
+
+ 
+ function WatchedSummary({watched}){
+  
+    const avgImdbRating = average(watched.map((movie) => movie.imdbRating));
+    const avgUserRating = average(watched.map((movie) => movie.userRating));
+    const avgRuntime = average(watched.map((movie) => movie.runtime));
+
+  return (
               <div className="summary">
-                <h2>{t('Movies_you_watched')}</h2>
+                <h2>Movies you watched</h2>
                 <div>
                   <p>
                     <span>#️⃣</span>
-                    <span>{watched.length} {t('movies')}</span>
+                    <span>{watched.length} movies</span>
                   </p>
                   <p>
                     <span>⭐️</span>
@@ -142,33 +216,40 @@ export default function App() {
                   </p>
                 </div>
               </div>
-
-              <ul className="list">
-                {watched.map((movie) => (
-                  <li key={movie.imdbID}>
-                    <img src={movie.Poster} alt={`${movie.Title} poster`} />
-                    <h3>{movie.Title}</h3>
-                    <div>
-                      <p>
-                        <span>⭐️</span>
-                        <span>{movie.imdbRating}</span>
-                      </p>
-                      <p>
-                        <span>🌟</span>
-                        <span>{movie.userRating}</span>
-                      </p>
-                      <p>
-                        <span>⏳</span>
-                        <span>{movie.runtime} min</span>
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </div>
-      </main>
-    </>
   );
+ }
+
+
+ function WatchedMoviesList({watched}){
+  return(
+    <ul className="list">
+      {watched.map((movie) => (
+       <WatchedMovie movie={movie} />
+      ))}
+    </ul>
+
+  )
+}
+
+function WatchedMovie({movie}){
+  return(
+ <li key={movie.imdbID}>
+          <img src={movie.Poster} alt={`${movie.Title} poster`} />
+          <h3>{movie.Title}</h3>
+          <div>
+            <p>
+              <span>⭐️</span>
+              <span>{movie.imdbRating}</span>
+            </p>
+            <p>
+              <span>🌟</span>
+              <span>{movie.userRating}</span>
+            </p>
+            <p>
+              <span>⏳</span>
+              <span>{movie.runtime} min</span>
+            </p>
+          </div>
+        </li>
+  )
 }
